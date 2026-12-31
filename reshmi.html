@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Little Guardian!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Playfair+Display:ital,wght@0,500..800;1,500..800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              300: '#fde68a',
+              400: '#fcd34d',
+              500: '#f5b041',
+              600: '#d48806',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-top: #120f33;
+      --bg-mid: #25205e;
+      --bg-bot: #474196;
+      --gold: #f7c948;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    }
+
+    /* Ambient floating stars - strictly non-blocking */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none !important;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.7;
+      pointer-events: none !important;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.25;
+        transform: scale(0.8);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.25);
+      }
+    }
+
+    /* Fullscreen fireworks & confetti canvas - strictly non-blocking */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none !important;
+      z-index: 5;
+    }
+    #fx-canvas.sky-tap {
+      pointer-events: auto !important;
+      cursor: crosshair;
+    }
+
+    /* Stage system: inactive stages are display:none and pointer-events:none */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+    .stage.active {
+      display: flex;
+      pointer-events: auto;
+      animation: stageFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes stageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Glowing Gold Button */
+    .btn-gold {
+      position: relative;
+      z-index: 50;
+      pointer-events: auto !important;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffe082 0%, #f7c948 55%, #e6a825 100%);
+      color: #1c1642;
+      font-weight: 700;
+      border: none;
+      border-radius: 9999px;
+      padding: 0.85rem 2.1rem;
+      box-shadow: 0 0 28px rgba(247, 201, 72, 0.45), 0 8px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 36px rgba(247, 201, 72, 0.72), 0 10px 26px rgba(0, 0, 0, 0.32);
+      filter: brightness(1.04);
+    }
+    .btn-gold:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-ghost {
+      position: relative;
+      z-index: 50;
+      pointer-events: auto !important;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 9999px;
+      padding: 0.68rem 1.45rem;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Polaroid Stack (Stage 2) */
+    .polaroid-stack {
+      position: relative;
+      width: 270px;
+      height: 350px;
+    }
+    @media (min-width: 640px) {
+      .polaroid-stack {
+        width: 300px;
+        height: 380px;
+      }
+    }
+    .ring-row {
+      position: absolute;
+      top: -11px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-evenly;
+      z-index: 60;
+      pointer-events: none !important;
+    }
+    .binding-ring {
+      width: 10px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a8a4c7, #ffffff, #8782ab);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      pointer-events: none !important;
+    }
+    .polaroid-card {
+      position: absolute;
+      inset: 0;
+      background: #fdfbf7;
+      border-radius: 16px;
+      padding: 14px 14px 18px;
+      box-shadow: 0 20px 44px rgba(8, 6, 28, 0.48);
+      display: flex;
+      flex-direction: column;
+      transform-origin: top left;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      color: #262148;
+    }
+    .polaroid-card.torn {
+      transform: translate(135%, -16%) rotate(26deg) scale(0.92) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden;
+    }
+    #polaroid-cards-mount {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #polaroid-cards-mount .polaroid-card:not(.torn) {
+      pointer-events: auto;
+    }
+    #polaroid-final-card {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: auto;
+    }
+    #polaroid-final-card.is-front {
+      z-index: 45;
+    }
+
+    /* Stage 3: Floating Balloons */
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2.5deg); }
+    }
+    .balloon-wrap {
+      animation: floatBalloon var(--bdur, 3.6s) ease-in-out infinite;
+      animation-delay: var(--bdelay, 0s);
+      cursor: pointer;
+      pointer-events: auto !important;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+    .balloon-wrap:hover {
+      transform: scale(1.08) translateY(-5px);
+    }
+    .balloon-wrap.popped {
+      animation: none;
+      transform: scale(1.35);
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    /* Stage 5: Letter Card */
+    .letter-card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f9f2e4 100%);
+      color: #2b2349;
+      box-shadow: 0 24px 60px rgba(8, 5, 28, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    /* Floating reaction hearts */
+    @keyframes floatUpHeart {
+      0% { transform: translateY(0) scale(0.75); opacity: 1; }
+      100% { transform: translateY(-170px) scale(1.3); opacity: 0; }
+    }
+    .reaction-heart {
+      position: fixed;
+      font-size: 1.75rem;
+      pointer-events: none !important;
+      z-index: 80;
+      animation: floatUpHeart 1.8s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Stars (never blocks clicks) -->
+  <div id="starfield" aria-hidden="true"></div>
+
+  <!-- Confetti & Fireworks Canvas (never blocks clicks unless on Stage 6 finale sky) -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Hidden reusable file input for direct Polaroid photo upload -->
+  <input id="direct-photo-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- Top-Right Controls -->
+  <div class="fixed top-4 right-4 z-[90] flex items-center gap-2">
+    <button
+      id="sound-toggle"
+      type="button"
+      title="Toggle sound"
+      class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-gold-300 transition cursor-pointer"
+    >
+      <span id="sound-icon" aria-hidden="true">🔊</span>
+    </button>
+    <button
+      id="customize-btn"
+      type="button"
+      title="Customize surprise"
+      class="flex items-center gap-1.5 px-3.5 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-xs font-semibold tracking-wide text-white transition cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5 text-gold-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+      </svg>
+      <span>Customize</span>
+    </button>
+  </div>
+
+  <!-- ========================================================
+       STAGE 0: WELCOME CARD
+       ======================================================== -->
+  <section id="stage-0" class="stage active">
+    <div class="w-full max-w-sm rounded-3xl p-8 sm:p-10 text-center bg-white/10 backdrop-blur-xl border-2 border-gold-400/70 shadow-[0_24px_60px_rgba(10,6,34,0.55),0_0_40px_rgba(247,201,72,0.18)]">
+      <p class="font-serif italic text-lg text-gold-300 mb-1">
+        For <span data-bind="friendName">Little Gaurdian</span>
+      </p>
+      <p class="text-[11px] uppercase tracking-[0.26em] text-white/75 mb-6">
+        A New Year 2027 Surprise
+      </p>
+
+      <div class="mx-auto mb-6 w-20 h-20 rounded-full border-2 border-gold-300/85 bg-[#1b1745]/75 flex items-center justify-center shadow-[0_0_25px_rgba(247,201,72,0.3)]">
+        <span class="text-3xl" aria-hidden="true">✨</span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight text-white mb-3">
+        Happy New Year<br />2027!
+      </h1>
+      <p class="text-sm text-indigo-100/85 leading-relaxed mb-8">
+        I made a little interactive surprise just for you to celebrate our year together.
+      </p>
+
+      <button id="btn-open-surprise" type="button" class="btn-gold w-full">
+        Open surprise
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 1: NEXT CHAPTER 2027
+       ======================================================== -->
+  <section id="stage-1" class="stage">
+    <div class="w-full max-w-sm rounded-3xl p-9 sm:p-11 text-center bg-gradient-to-b from-[#fffdf7] to-[#f7efde] text-indigo-950 shadow-[0_28px_65px_rgba(8,6,28,0.55)] border border-gold-300/60">
+      <p class="text-xs uppercase tracking-[0.28em] text-indigo-900/55 mb-3">
+        Next Chapter
+      </p>
+      <p class="font-serif text-6xl sm:text-7xl font-bold text-indigo-950 mb-4">
+        2027
+      </p>
+      <p class="text-sm text-indigo-900/75 leading-relaxed mb-8 px-2">
+        Ready to make even better memories together?
+      </p>
+      <button id="btn-keep-going-1" type="button" class="btn-gold px-10">
+        Keep going
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 2: TEAR-OFF POLAROID STACK (8 PHOTOS)
+       ======================================================== -->
+  <section id="stage-2" class="stage">
+    <div class="flex flex-col items-center text-center w-full max-w-md">
+      <p class="font-serif italic text-sm text-gold-300/90 mb-1">
+        our 2026 in 8 moments
+      </p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold mb-6">
+        Your 2026, in moments
+      </h2>
+
+      <div class="polaroid-stack mb-6">
+        <div class="ring-row">
+          <span class="binding-ring"></span>
+          <span class="binding-ring"></span>
+          <span class="binding-ring"></span>
+          <span class="binding-ring"></span>
+          <span class="binding-ring"></span>
+        </div>
+
+        <!-- Final Card underneath (becomes top z-index once all 8 photos are torn) -->
+        <div
+          id="polaroid-final-card"
+          class="polaroid-card justify-center items-center text-center bg-gradient-to-b from-[#fffdf7] to-[#f7efde]"
+        >
+          <p class="text-xs uppercase tracking-[0.26em] text-indigo-900/55 mb-2">
+            All 8 Moments
+          </p>
+          <p class="font-serif text-6xl font-bold text-indigo-950 mb-3">
+            2027
+          </p>
+          <p class="text-xs text-indigo-900/70 mb-6 px-4 leading-relaxed">
+            Ready to pop your 4 wishes for the new year?
+          </p>
+          <button
+            id="btn-see-wishes"
+            type="button"
+            class="btn-gold !py-3 !px-7 text-sm relative z-50"
+          >
+            See your wishes
+          </button>
+        </div>
+
+        <!-- Tear-off 8 Polaroid Cards -->
+        <div id="polaroid-cards-mount"></div>
+      </div>
+
+      <!-- Prev / Tear-Next Controls -->
+      <div class="flex items-center justify-center gap-3 flex-wrap">
+        <button id="btn-photo-prev" type="button" class="btn-ghost text-sm">
+          ← Prev
+        </button>
+        <button id="btn-photo-next" type="button" class="btn-gold !py-2.5 !px-6 text-sm">
+          Next →
+        </button>
+      </div>
+
+      <p id="tear-counter" class="text-xs text-indigo-100/75 mt-3 tracking-wide">
+        Photo 1 of 8 — tap a photo to upload your own!
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 3: 4 FLOATING BALLOON WISHES
+       ======================================================== -->
+  <section id="stage-3" class="stage">
+    <div class="w-full max-w-2xl flex flex-col items-center text-center">
+      <p class="font-serif italic text-sm text-gold-300/90 mb-1">
+        pop them, one by one
+      </p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold mb-6">
+        Four wishes for your 2027
+      </h2>
+
+      <!-- Balloons Row -->
+      <div id="balloons-row" class="grid grid-cols-4 gap-3 sm:gap-6 mb-5 w-full max-w-md px-2"></div>
+
+      <!-- Wish Cards -->
+      <div id="wishes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-xl mb-7"></div>
+
+      <div class="flex flex-col items-center gap-2">
+        <p id="wishes-status" class="font-serif italic text-sm text-gold-300/90">
+          Pop all 4 balloons to reveal your wishes ✨
+        </p>
+        <button id="btn-to-countdown" type="button" class="btn-gold">
+          Continue to countdown
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 4: 3 -> 2 -> 1 CELEBRATORY COUNTDOWN
+       ======================================================== -->
+  <section id="stage-4" class="stage">
+    <div class="flex flex-col items-center text-center gap-5">
+      <p id="countdown-label" class="font-serif italic text-lg sm:text-xl text-gold-300/95 tracking-wide">
+        2027 is almost here...
+      </p>
+
+      <div class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+          <circle
+            cx="100"
+            cy="100"
+            r="88"
+            fill="rgba(255,255,255,0.05)"
+            stroke="rgba(255,255,255,0.16)"
+            stroke-width="6"
+          />
+          <circle
+            id="countdown-ring"
+            cx="100"
+            cy="100"
+            r="88"
+            fill="none"
+            stroke="#f7c948"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-dasharray="552.92"
+            stroke-dashoffset="0"
+            style="filter: drop-shadow(0 0 12px rgba(247,201,72,0.75)); transition: stroke-dashoffset 0.85s linear;"
+          />
+        </svg>
+        <div
+          id="countdown-number"
+          class="absolute font-serif text-7xl sm:text-8xl font-bold text-gold-300 drop-shadow-[0_0_24px_rgba(247,201,72,0.65)]"
+        >
+          3
+        </div>
+      </div>
+
+      <p id="countdown-sub" class="text-xs uppercase tracking-[0.26em] text-indigo-100/80">
+        Get ready to celebrate
+      </p>
+
+      <div id="countdown-done-wrap" class="hidden flex-col items-center gap-3 mt-2">
+        <button id="btn-read-letter" type="button" class="btn-gold">
+          Read your letter 💌
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 5: NEW YEAR 2027 LETTER
+       ======================================================== -->
+  <section id="stage-5" class="stage">
+    <div class="w-full max-w-lg flex flex-col items-center text-center">
+      <p class="font-serif italic text-sm text-gold-300/90 mb-1">
+        a note from <span data-bind="yourName">Healer</span>
+      </p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold mb-6">
+        The first letter of 2027
+      </h2>
+
+      <div class="w-full text-left">
+        <div class="letter-card rounded-2xl p-6 sm:p-8">
+          <p class="font-serif italic text-indigo-950 font-semibold text-lg mb-3">
+            Happy New Year 2027, <span data-bind="friendName">Little Guardian</span>!
+          </p>
+          <div
+            id="letter-body-display"
+            class="text-sm sm:text-[15px] leading-relaxed text-indigo-950/85 whitespace-pre-line mb-5"
+          ></div>
+          <p class="font-serif italic text-right text-indigo-950 font-semibold text-base">
+            With lots of love,<br />
+            <span data-bind="yourName">Healer</span>
+          </p>
+        </div>
+
+        <div class="flex justify-center mt-6">
+          <button id="btn-to-finale" type="button" class="btn-gold">
+            One last thing ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       STAGE 6: FIREWORKS FINALE
+       ======================================================== -->
+  <section id="stage-6" class="stage !justify-between !pb-0 !px-0">
+    <div class="pt-16 sm:pt-24 px-6 text-center max-w-xl mx-auto z-20">
+      <p class="text-xs uppercase tracking-[0.26em] text-gold-300/90 mb-2">
+        tap the sky for fireworks ✨
+      </p>
+      <h2 class="font-serif text-4xl sm:text-5xl font-bold text-gold-300 leading-tight drop-shadow-[0_0_24px_rgba(247,201,72,0.5)] mb-4">
+        Cheers to 2027,<br /><span data-bind="friendName">Little Guardian</span>!
+      </h2>
+      <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed mb-6">
+        May this year bring you good health, big laughs, unforgettable adventures, and everything your heart is hoping for.
+      </p>
+      <p class="font-serif italic text-gold-300 text-sm mb-7">
+        — <span data-bind="yourName">Healer</span>
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-reaction" type="button" class="btn-gold text-sm">
+          Send a reaction back 💖
+        </button>
+        <button id="btn-replay" type="button" class="btn-ghost text-sm">
+          Replay
+        </button>
+      </div>
+    </div>
+
+    <!-- City Skyline Silhouette SVG -->
+    <div class="w-full pointer-events-none z-10 mt-auto">
+      <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" class="w-full h-36 sm:h-48 block">
+        <path
+          d="M0,220 L0,170 L35,170 L35,120 L75,120 L75,155 L110,155 L110,95 L155,95 L155,140 L185,140 L185,75 L235,75 L235,160 L270,160 L270,110 L325,110 L325,150 L365,150 L365,65 L395,45 L425,65 L425,135 L470,135 L470,105 L520,105 L520,165 L560,165 L560,90 L610,90 L610,145 L650,145 L650,55 L695,55 L695,125 L735,125 L735,100 L785,100 L785,155 L825,155 L825,80 L875,80 L875,140 L915,140 L915,112 L965,112 L965,68 L1015,68 L1015,150 L1060,150 L1060,105 L1115,105 L1115,160 L1155,160 L1155,125 L1200,125 L1200,220 Z"
+          fill="#0f0c29"
+        />
+        <g fill="#fde68a" opacity="0.65">
+          <rect x="46" y="132" width="6" height="8" rx="1" />
+          <rect x="58" y="148" width="6" height="8" rx="1" />
+          <rect x="122" y="108" width="7" height="9" rx="1" />
+          <rect x="136" y="124" width="7" height="9" rx="1" />
+          <rect x="198" y="92" width="7" height="10" rx="1" />
+          <rect x="212" y="110" width="7" height="10" rx="1" />
+          <rect x="282" y="126" width="6" height="8" rx="1" />
+          <rect x="382" y="84" width="8" height="10" rx="1" />
+          <rect x="398" y="102" width="8" height="10" rx="1" />
+          <rect x="486" y="120" width="7" height="9" rx="1" />
+          <rect x="574" y="106" width="7" height="9" rx="1" />
+          <rect x="664" y="72" width="8" height="10" rx="1" />
+          <rect x="678" y="92" width="8" height="10" rx="1" />
+          <rect x="750" y="118" width="6" height="8" rx="1" />
+          <rect x="840" y="98" width="7" height="9" rx="1" />
+          <rect x="978" y="86" width="8" height="10" rx="1" />
+          <rect x="994" y="106" width="8" height="10" rx="1" />
+          <rect x="1076" y="120" width="7" height="9" rx="1" />
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       CUSTOMIZATION MODAL (NAMES, 8 PHOTOS, 4 WISHES, LETTER)
+       ======================================================== -->
+  <div
+    id="customize-modal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[#0d0a24]/80 backdrop-blur-md"
+  >
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-[#1f1a4c] border border-gold-400/40 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-xl font-bold text-gold-300">Customize Surprise</h3>
+        <button id="modal-close" type="button" class="text-white/70 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-indigo-100/75 mb-4">
+        Edit names, upload or paste URLs for all 8 photo slots, update your 4 wishes, and customize the letter. Saved automatically in your browser.
+      </p>
+
+      <div class="space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-gold-300/90 mb-1">Friend's Name</label>
+            <input id="inp-friend-name" type="text" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-gold-300/90 mb-1">Your Name</label>
+            <input id="inp-your-name" type="text" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gold-300/90 mb-1.5">8 Photo Slots (Caption + URL or Upload)</label>
+          <div id="modal-photos-list" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gold-300/90 mb-1.5">4 Wishes for 2027</label>
+          <div id="modal-wishes-list" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gold-300/90 mb-1">Letter Text</label>
+          <textarea id="inp-letter" rows="4" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-white focus:outline-none focus:border-gold-400"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-6">
+        <button id="modal-reset" type="button" class="btn-ghost !py-2 !px-4 text-xs">Reset Defaults</button>
+        <button id="modal-save" type="button" class="btn-gold !py-2 !px-5 text-xs">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================
+    // DEFAULT CONFIG & LOCAL STORAGE
+    // ==========================================================
+    const STORAGE_KEY = 'ny2027_Little Guardian_surprise_v3';
+
+    const DEFAULT_CONFIG = {
+      friendName: 'Little Guardian',
+      yourName: 'Healer',
+      photos: [
+        { caption: 'Photo 1 — Our best hangout', url: '1.jpeg' },
+        { caption: 'Photo 2 — Unforgettable laughs', url: '2.jpeg' },
+        { caption: 'Photo 3 — Happy moments', url: '3.jpeg' },
+        { caption: 'Photo 4 — Onam together', url: '4.jpeg' },
+        { caption: 'Photo 5 — Bunk memories', url: '5.jpeg' },
+        { caption: 'Photo 6 — Golden hour vibes', url: '6.jpeg' },
+        { caption: 'Photo 7 — Chaos & comedy', url: '7.jpeg' },
+        { caption: 'Photo 8 — Forever grateful', url: '8.jpeg' }
+      ],
+      wishes: [
+        'More spontaneous adventures together',
+        'Zero stress, all good vibes',
+        'Every dream you chase comes true',
+        'Endless laughs & late-night food runs'
+      ],
+      letter:
+        "Wishing you a very Happy New Year 2027!\n\nThank you for being such an amazing friend and making 2026 brighter with your laughs, support, and unforgettable memories. May this new year bring you good health, endless happiness, exciting adventures, and success in everything you dream of.\n\nHere's to another wonderful year of friendship and making even better memories together!"
+    };
+
+    const POLAROID_ART = [
+      'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+      'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+      'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+    ];
+    const POLAROID_EMOJI = ['✨', '😂', '🌙', '🚗', '🍕', '🌅', '🎉', '💛'];
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_CONFIG),
+          ...parsed,
+          photos: Array.isArray(parsed.photos) && parsed.photos.length === 8
+            ? parsed.photos
+            : structuredClone(DEFAULT_CONFIG.photos),
+          wishes: Array.isArray(parsed.wishes) && parsed.wishes.length === 4
+            ? parsed.wishes
+            : structuredClone(DEFAULT_CONFIG.wishes)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function saveConfig(cfg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    let config = loadConfig();
+
+    // ==========================================================
+    // IMAGE COMPRESSION HELPER (Canvas -> JPEG Data URL)
+    // ==========================================================
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 700;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          callback(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================================
+    // WEB AUDIO API SOUND EFFECTS
+    // ==========================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime(freq = 587.33, duration = 0.22, gainVal = 0.055) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playPop() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(85, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    }
+
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playChime(f, 0.42, 0.055), i * 110);
+      });
+    }
+
+    // ==========================================================
+    // AMBIENT STARFIELD
+    // ==========================================================
+    (function createStars() {
+      const container = document.getElementById('starfield');
+      for (let i = 0; i < 65; i++) {
+        const s = document.createElement('span');
+        s.className = 'star';
+        const size = Math.random() * 2.4 + 1;
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.top = `${Math.random() * 100}%`;
+        s.style.setProperty('--dur', `${2.8 + Math.random() * 3.6}s`);
+        s.style.setProperty('--delay', `${Math.random() * 4}s`);
+        container.appendChild(s);
+      }
+    })();
+
+    // ==========================================================
+    // CANVAS CONFETTI & FIREWORKS
+    // ==========================================================
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const COLORS = ['#fde68a', '#f7c948', '#f472b6', '#60a5fa', '#a78bfa', '#34d399', '#fb923c', '#ffffff'];
+
+    function spawnConfetti(x, y, count = 65) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 7;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          size: 4 + Math.random() * 5,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          alpha: 1,
+          gravity: 0.14,
+          decay: 0.011 + Math.random() * 0.009,
+          shape: 'rect',
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.22
+        });
+      }
+    }
+
+    function spawnFirework(x, y) {
+      const baseColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 2 + Math.random() * 4.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.5 + Math.random() * 2,
+          color: Math.random() > 0.25 ? baseColor : '#ffffff',
+          alpha: 1,
+          gravity: 0.06,
+          decay: 0.013 + Math.random() * 0.009,
+          shape: 'circle',
+          rot: 0,
+          vrot: 0
+        });
+      }
+      playChime(280 + Math.random() * 220, 0.2, 0.03);
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+        p.rot += p.vrot;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        if (p.shape === 'rect') {
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+
+    // ==========================================================
+    // CENTRALIZED STAGE NAVIGATION
+    // ==========================================================
+    let currentStage = 0;
+    let countdownTimer = null;
+    let autoFireworkTimer = null;
+
+    function goToStage(n) {
+      document.querySelectorAll('.stage').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(`stage-${n}`);
+      if (target) target.classList.add('active');
+      currentStage = n;
+
+      // Clear stage-specific timers when leaving
+      if (n !== 4) clearInterval(countdownTimer);
+      if (n === 6) {
+        canvas.classList.add('sky-tap');
+        spawnFirework(canvas.width * 0.28, canvas.height * 0.26);
+        setTimeout(() => spawnFirework(canvas.width * 0.72, canvas.height * 0.24), 450);
+        clearInterval(autoFireworkTimer);
+        autoFireworkTimer = setInterval(() => {
+          spawnFirework(
+            canvas.width * (0.15 + Math.random() * 0.7),
+            canvas.height * (0.14 + Math.random() * 0.34)
+          );
+        }, 2100);
+      } else {
+        canvas.classList.remove('sky-tap');
+        clearInterval(autoFireworkTimer);
+      }
+
+      if (n === 4) {
+        startCountdown321();
+      }
+    }
+
+    canvas.addEventListener('click', (e) => {
+      if (currentStage === 6) {
+        spawnFirework(e.clientX, e.clientY);
+      }
+    });
+
+    // ==========================================================
+    // BIND CONFIG TO DOM
+    // ==========================================================
+    function applyConfig() {
+      document.querySelectorAll('[data-bind="friendName"]').forEach((el) => {
+        el.textContent = config.friendName;
+      });
+      document.querySelectorAll('[data-bind="yourName"]').forEach((el) => {
+        el.textContent = config.yourName;
+      });
+      document.getElementById('letter-body-display').textContent = config.letter;
+      renderPolaroids();
+      renderBalloonsAndWishes();
+    }
+
+    // ==========================================================
+    // STAGE 2: 8-PHOTO TEAR-OFF POLAROID STACK
+    // ==========================================================
+    let tornCount = 0;
+    let activeUploadIndex = null;
+
+    function renderPolaroids() {
+      const mount = document.getElementById('polaroid-cards-mount');
+      mount.innerHTML = '';
+      tornCount = 0;
+
+      for (let i = config.photos.length - 1; i >= 0; i--) {
+        const photo = config.photos[i];
+        const card = document.createElement('div');
+        card.className = 'polaroid-card';
+        card.dataset.index = String(i);
+        card.style.zIndex = String(10 + (config.photos.length - i));
+        card.style.transform = `rotate(${(i % 2 === 0 ? -1 : 1) * ((i % 4) * 1.1)}deg)`;
+
+        const innerVisual = photo.url
+          ? `<img src="${photo.url}" alt="${photo.caption}" class="w-full h-full object-cover rounded-lg pointer-events-none" />`
+          : `<span class="text-6xl drop-shadow-lg pointer-events-none">${POLAROID_EMOJI[i]}</span>`;
+
+        card.innerHTML = `
+          <button
+            type="button"
+            data-upload-idx="${i}"
+            title="Tap to upload photo ${i + 1}"
+            class="w-full flex-1 rounded-lg flex items-center justify-center overflow-hidden shadow-inner mb-3 cursor-pointer relative group"
+            style="background:${POLAROID_ART[i]}"
+          >
+            ${innerVisual}
+            <span class="absolute bottom-2 right-2 px-2 py-1 rounded-full bg-black/50 text-[10px] font-semibold text-white opacity-90 group-hover:opacity-100">
+              ${photo.url ? 'Change' : 'Add photo'}
+            </span>
+          </button>
+          <p class="font-serif italic text-sm sm:text-base text-center text-indigo-950 font-medium truncate">${photo.caption}</p>
+        `;
+
+        card.querySelector(`[data-upload-idx="${i}"]`).addEventListener('click', () => {
+          activeUploadIndex = i;
+          document.getElementById('direct-photo-input').click();
+        });
+
+        mount.appendChild(card);
+      }
+
+      updatePolaroidUI();
+    }
+
+    function updatePolaroidUI() {
+      const cards = document.querySelectorAll('#polaroid-cards-mount .polaroid-card');
+      cards.forEach((c) => {
+        const idx = Number(c.dataset.index);
+        if (idx < tornCount) {
+          c.classList.add('torn');
+        } else {
+          c.classList.remove('torn');
+        }
+      });
+
+      const finalCard = document.getElementById('polaroid-final-card');
+      const nextBtn = document.getElementById('btn-photo-next');
+      const prevBtn = document.getElementById('btn-photo-prev');
+      const counter = document.getElementById('tear-counter');
+
+      if (tornCount >= config.photos.length) {
+        finalCard.classList.add('is-front');
+        nextBtn.textContent = 'See wishes →';
+        counter.textContent = 'All 8 moments revealed! Tap "See your wishes" above.';
+      } else {
+        finalCard.classList.remove('is-front');
+        nextBtn.textContent = 'Next →';
+        counter.textContent = `Photo ${tornCount + 1} of 8 — tap a photo to upload your own!`;
+      }
+
+      prevBtn.disabled = tornCount === 0;
+      prevBtn.style.opacity = tornCount === 0 ? '0.45' : '1';
+    }
+
+    document.getElementById('direct-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || activeUploadIndex === null) return;
+      compressImageFile(file, (dataUrl) => {
+        config.photos[activeUploadIndex].url = dataUrl;
+        saveConfig(config);
+        renderPolaroids();
+        tornCount = activeUploadIndex;
+        updatePolaroidUI();
+        playChime(660, 0.16, 0.045);
+      });
+      e.target.value = '';
+    });
+
+    // ==========================================================
+    // STAGE 3: 4 FLOATING BALLOON WISHES
+    // ==========================================================
+    let poppedCount = 0;
+
+    function renderBalloonsAndWishes() {
+      const bRow = document.getElementById('balloons-row');
+      const wGrid = document.getElementById('wishes-grid');
+      const status = document.getElementById('wishes-status');
+      bRow.innerHTML = '';
+      wGrid.innerHTML = '';
+      poppedCount = 0;
+      status.textContent = 'Pop all 4 balloons to reveal your wishes ✨';
+
+      config.wishes.forEach((wish, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'balloon-wrap flex flex-col items-center focus:outline-none';
+        b.style.setProperty('--bdur', `${3.2 + i * 0.4}s`);
+        b.style.setProperty('--bdelay', `${i * 0.22}s`);
+        b.innerHTML = `
+          <svg class="w-14 h-20 sm:w-16 sm:h-24 drop-shadow-[0_10px_18px_rgba(247,201,72,0.35)]" viewBox="0 0 64 92">
+            <defs>
+              <radialGradient id="bg-${i}" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#fff3b0" />
+                <stop offset="55%" stop-color="#f7c948" />
+                <stop offset="100%" stop-color="#d49312" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="32" cy="34" rx="24" ry="29" fill="url(#bg-${i})" />
+            <ellipse cx="23" cy="22" rx="5" ry="9" fill="#ffffff" opacity="0.45" transform="rotate(-22 23 22)" />
+            <polygon points="28,62 36,62 32,68" fill="#d49312" />
+            <path d="M32 68 Q28 78 33 90" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" />
+          </svg>
+        `;
+
+        const card = document.createElement('div');
+        card.className =
+          'rounded-2xl px-4 py-3.5 bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm text-white/65 transition-all duration-500 flex items-center justify-center min-h-[60px]';
+        card.textContent = `Wish ${i + 1} — pop a balloon!`;
+
+        b.addEventListener('click', () => {
+          if (b.classList.contains('popped')) return;
+          b.classList.add('popped');
+          playPop();
+          const rect = b.getBoundingClientRect();
+          spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+
+          card.textContent = wish;
+          card.classList.remove('text-white/65', 'bg-white/10', 'border-white/20');
+          card.classList.add(
+            'text-gold-300',
+            'font-medium',
+            'bg-gold-400/15',
+            'border-gold-400/50',
+            'shadow-[0_0_20px_rgba(247,201,72,0.18)]'
+          );
+
+          poppedCount++;
+          if (poppedCount === config.wishes.length) {
+            status.textContent = 'All 4 wishes revealed! Your 2027 is sorted! ✨';
+            playFanfare();
+          } else {
+            status.textContent = `${poppedCount} of 4 wishes revealed...`;
+          }
+        });
+
+        bRow.appendChild(b);
+        wGrid.appendChild(card);
+      });
+    }
+
+    // ==========================================================
+    // STAGE 4: 3 -> 2 -> 1 CELEBRATORY COUNTDOWN
+    // ==========================================================
+    function startCountdown321() {
+      const numEl = document.getElementById('countdown-number');
+      const ringEl = document.getElementById('countdown-ring');
+      const labelEl = document.getElementById('countdown-label');
+      const subEl = document.getElementById('countdown-sub');
+      const doneWrap = document.getElementById('countdown-done-wrap');
+      const circ = 552.92;
+
+      clearInterval(countdownTimer);
+      doneWrap.classList.add('hidden');
+      doneWrap.classList.remove('flex');
+      labelEl.textContent = '2027 is almost here...';
+      subEl.textContent = 'Get ready to celebrate';
+
+      let secs = 3;
+      numEl.textContent = secs;
+      numEl.className =
+        'absolute font-serif text-7xl sm:text-8xl font-bold text-gold-300 drop-shadow-[0_0_24px_rgba(247,201,72,0.65)]';
+      ringEl.style.strokeDashoffset = '0';
+      playChime(440, 0.2, 0.05);
+
+      countdownTimer = setInterval(() => {
+        secs--;
+        if (secs > 0) {
+          numEl.textContent = secs;
+          ringEl.style.strokeDashoffset = String(((3 - secs) / 3) * circ);
+          playChime(440 + (3 - secs) * 90, 0.2, 0.055);
+        } else {
+          clearInterval(countdownTimer);
+          ringEl.style.strokeDashoffset = String(circ);
+          numEl.textContent = '2027';
+          numEl.className =
+            'absolute font-serif text-5xl sm:text-6xl font-bold text-gold-300 drop-shadow-[0_0_28px_rgba(247,201,72,0.85)]';
+          labelEl.textContent = `Happy New Year 2027, ${config.friendName}!`;
+          subEl.textContent = 'Cheers to a brand new chapter ✨';
+          doneWrap.classList.remove('hidden');
+          doneWrap.classList.add('flex');
+
+          playFanfare();
+          spawnConfetti(canvas.width * 0.25, canvas.height * 0.35, 70);
+          spawnConfetti(canvas.width * 0.75, canvas.height * 0.35, 70);
+          setTimeout(() => spawnFirework(canvas.width * 0.5, canvas.height * 0.25), 350);
+        }
+      }, 1000);
+    }
+
+    // ==========================================================
+    // CUSTOMIZE MODAL
+    // ==========================================================
+    const modal = document.getElementById('customize-modal');
+
+    function populateModal() {
+      document.getElementById('inp-friend-name').value = config.friendName;
+      document.getElementById('inp-your-name').value = config.yourName;
+      document.getElementById('inp-letter').value = config.letter;
+
+      const photosList = document.getElementById('modal-photos-list');
+      photosList.innerHTML = '';
+      config.photos.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10';
+        row.innerHTML = `
+          <input id="inp-photo-cap-${i}" type="text" placeholder="Caption ${i + 1}" value="${p.caption.replace(/"/g, '&quot;')}"
+            class="rounded-lg bg-white/10 border border-white/20 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-400" />
+          <div class="flex gap-1.5">
+            <input id="inp-photo-url-${i}" type="text" placeholder="Image URL (or upload)" value="${p.url.startsWith('data:') ? '' : p.url}"
+              class="flex-1 min-w-0 rounded-lg bg-white/10 border border-white/20 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold-400" />
+            <label class="px-2.5 py-1.5 rounded-lg bg-gold-400/20 hover:bg-gold-400/30 border border-gold-400/40 text-gold-300 text-xs font-semibold cursor-pointer flex items-center shrink-0">
+              Upload
+              <input id="inp-photo-file-${i}" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        `;
+        photosList.appendChild(row);
+
+        row.querySelector(`#inp-photo-file-${i}`).addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          compressImageFile(file, (dataUrl) => {
+            config.photos[i].url = dataUrl;
+            playChime(700, 0.12, 0.04);
+          });
+        });
+      });
+
+      const wishesList = document.getElementById('modal-wishes-list');
+      wishesList.innerHTML = '';
+      config.wishes.forEach((w, i) => {
+        const inp = document.createElement('input');
+        inp.id = `inp-wish-${i}`;
+        inp.type = 'text';
+        inp.value = w;
+        inp.placeholder = `Wish ${i + 1}`;
+        inp.className = 'w-full rounded-xl bg-white/10 border border-white/20 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-gold-400';
+        wishesList.appendChild(inp);
+      });
+    }
+
+    // ==========================================================
+    // WIRE ALL BUTTONS ON DOMContentLoaded
+    // ==========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      applyConfig();
+
+      // Stage 0 -> Stage 1
+      document.getElementById('btn-open-surprise').addEventListener('click', () => {
+        playChime(587.33, 0.22, 0.05);
+        goToStage(1);
+      });
+
+      // Stage 1 -> Stage 2
+      document.getElementById('btn-keep-going-1').addEventListener('click', () => {
+        playChime(659.25, 0.22, 0.05);
+        goToStage(2);
+      });
+
+      // Stage 2 Polaroid controls & CRITICAL "See your wishes" button
+      document.getElementById('btn-photo-prev').addEventListener('click', () => {
+        if (tornCount > 0) {
+          tornCount--;
+          playChime(460, 0.12, 0.035);
+          updatePolaroidUI();
+        }
+      });
+
+      document.getElementById('btn-photo-next').addEventListener('click', () => {
+        if (tornCount < config.photos.length) {
+          tornCount++;
+          playPop();
+          updatePolaroidUI();
+        } else {
+          playChime(740, 0.22, 0.05);
+          goToStage(3);
+        }
+      });
+
+      document.getElementById('btn-see-wishes').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playChime(783.99, 0.25, 0.055);
+        goToStage(3);
+      });
+
+      // Stage 3 -> Stage 4 (Countdown)
+      document.getElementById('btn-to-countdown').addEventListener('click', () => {
+        goToStage(4);
+      });
+
+      // Stage 4 -> Stage 5 (Letter)
+      document.getElementById('btn-read-letter').addEventListener('click', () => {
+        playChime(659.25, 0.22, 0.05);
+        goToStage(5);
+      });
+
+      // Stage 5 -> Stage 6 (Finale)
+      document.getElementById('btn-to-finale').addEventListener('click', () => {
+        playFanfare();
+        goToStage(6);
+      });
+
+      // Stage 6 Finale actions
+      document.getElementById('btn-reaction').addEventListener('click', () => {
+        playChime(784, 0.22, 0.055);
+        const emojis = ['💖', '✨', '🥂', '💛', '🎉'];
+        for (let i = 0; i < 10; i++) {
+          const h = document.createElement('span');
+          h.className = 'reaction-heart';
+          h.textContent = emojis[i % emojis.length];
+          h.style.left = `${20 + Math.random() * 60}%`;
+          h.style.bottom = `${18 + Math.random() * 14}%`;
+          h.style.animationDelay = `${Math.random() * 0.25}s`;
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 2100);
+        }
+        spawnConfetti(canvas.width * 0.5, canvas.height * 0.5, 45);
+      });
+
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        applyConfig();
+        goToStage(0);
+      });
+
+      // Sound toggle
+      document.getElementById('sound-toggle').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playChime(660, 0.15, 0.05);
+      });
+
+      // Customize modal events
+      document.getElementById('customize-btn').addEventListener('click', () => {
+        populateModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('modal-close').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('modal-save').addEventListener('click', () => {
+        config.friendName = document.getElementById('inp-friend-name').value.trim() || 'Little Guardian';
+        config.yourName = document.getElementById('inp-your-name').value.trim() || 'Healer';
+        config.letter = document.getElementById('inp-letter').value.trim() || DEFAULT_CONFIG.letter;
+
+        config.photos.forEach((p, i) => {
+          const cap = document.getElementById(`inp-photo-cap-${i}`).value.trim();
+          const url = document.getElementById(`inp-photo-url-${i}`).value.trim();
+          if (cap) p.caption = cap;
+          if (url) p.url = url;
+        });
+
+        config.wishes = [0, 1, 2, 3].map(
+          (i) => document.getElementById(`inp-wish-${i}`).value.trim() || DEFAULT_CONFIG.wishes[i]
+        );
+
+        saveConfig(config);
+        applyConfig();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        playChime(880, 0.18, 0.05);
+      });
+
+      document.getElementById('modal-reset').addEventListener('click', () => {
+        config = structuredClone(DEFAULT_CONFIG);
+        saveConfig(config);
+        applyConfig();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+    });
+  </script>
+</body>
+</html>
